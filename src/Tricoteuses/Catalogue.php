@@ -20,7 +20,7 @@ namespace App\Tricoteuses;
  * Correspondance : `assemblee-nettoye/X_nettoye` → `assemblee/X` (même format,
  * fichiers identiques à l'octet près, vérifié le 2026-10-25) ; la variante
  * `assemblee-opendata/X_opendata` est le format brut de l'Assemblée, que nos
- * imports ne lisent pas. Les photos sont passées sous `assemblee-moissons`.
+ * imports ne lisent pas.
  */
 final class Catalogue
 {
@@ -98,11 +98,6 @@ final class Catalogue
                 'comptes-rendus',
                 self::BASE . 'assemblee/Comptes_Rendus_Seances_XVII.git',
                 'Comptes rendus des séances publiques de la 17e législature',
-            ),
-            'photos' => new Depot(
-                'photos',
-                self::BASE . 'assemblee-moissons/photos_deputes_17_moisson.git',
-                'Photographies des députés de la 17e législature',
             ),
         ];
     }

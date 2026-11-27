@@ -29,10 +29,11 @@ final class PhotoExtensionTest extends TestCase
      * le WebP qui sort, comme le faisait la balise `<picture>` du site
      * d'origine pour tout navigateur récent.
      */
-    public function testLeJumeauWebpPasseAvantLePng(): void
+    public function testLeWebpDeLAssembleeEstPrioritaire(): void
     {
         $this->poser('deputes_original/depute_720892.png');
         $this->poser('deputes_webp/depute_720892_webp.webp');
+        $this->poser('deputes/720892.jpg');
 
         self::assertSame('/assets/imgs/deputes_webp/depute_720892_webp.webp', $this->extension()->photoDepute('PA720892'));
     }
@@ -48,7 +49,6 @@ final class PhotoExtensionTest extends TestCase
     public function testUnAncienDeputePrendLeJeuDetoure(): void
     {
         $this->poser('deputes_original/depute_1234.png');
-        $this->poser('deputes_webp/depute_1234_webp.webp');
         $this->poser('deputes_nobg/depute_1234.png');
         $this->poser('deputes_nobg_webp/depute_1234_webp.webp');
 
@@ -61,6 +61,14 @@ final class PhotoExtensionTest extends TestCase
     public function testSansAucunePhotoLeVisageGenerique(): void
     {
         self::assertSame('/assets/imgs/placeholder/placeholder-face.png', $this->extension()->photoDepute('PA999'));
+    }
+
+    public function testUnAncienWebpEstUtiliseSansImageCourante(): void
+    {
+        $this->poser('deputes_nobg/depute_720892.png');
+        $this->poser('deputes_nobg_webp/depute_720892_webp.webp');
+
+        self::assertSame('/assets/imgs/deputes_nobg_webp/depute_720892_webp.webp', $this->extension()->photoDepute('PA720892'));
     }
 
     private function poser(string $fichier): void

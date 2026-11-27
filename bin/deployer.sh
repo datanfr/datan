@@ -32,18 +32,16 @@ CONSERVER=${CONSERVER:-3}
 
 export APP_ENV=prod APP_DEBUG=0
 
-# Ce qui doit survivre d'une version à l'autre. Les portraits ne sont pas dans
-# le dépôt : le sync quotidien les régénère dans public/ (ImportPhotosCommand,
-# DetourerPhotosCommand), et une version neuve qui ne les verrait pas servirait
-# des fiches sans photo jusqu'au lendemain. Les professions de foi sont des PDF
-# déposés à la main, jamais dans Git.
+# Ce qui doit survivre d'une version à l'autre. Les portraits carrés WebP sont
+# téléchargés s'ils manquent dans public/ (ImportPhotosCommand) : sans ce lien,
+# une version neuve oublierait les photos déjà publiées. Les professions de foi
+# sont des PDF déposés à la main, jamais dans Git.
 #
-# Les quatre jeux `deputes_original`, `deputes_webp`, `deputes_nobg` et
-# `deputes_nobg_webp` viennent du legacy (`daily.php`, remove.bg) : recopiés de
-# ~/public_html le 16/11/2026, à recopier une dernière fois à la bascule, puis
-# plus personne ne les alimente — un nouveau député prend notre détourage
-# (PhotoExtension). Leurs adresses sont indexées : ils se servent même là où
-# nos gabarits ne les lisent pas (les deux jeux `_webp`).
+# `deputes_original`, `deputes_nobg` et `deputes_nobg_webp` viennent du legacy
+# (`daily.php`, remove.bg), recopiés de ~/public_html le 16/11/2026. `deputes_webp`
+# contient aussi ces anciennes images, puis les portraits carrés téléchargés
+# par notre sync pour les députés en exercice. Ces dossiers sont partagés entre
+# versions : les adresses des fichiers déjà publiés ne changent pas.
 #
 # `opendata` reçoit les CSV d'`app:opendata:publier`, dont l'adresse est
 # publique depuis 2021 : une version neuve ne doit pas les faire disparaître
@@ -51,10 +49,8 @@ export APP_ENV=prod APP_DEBUG=0
 DOSSIERS_PARTAGES=(
   var/log
   var/tricoteuses
-  public/assets/imgs/deputes
-  public/assets/imgs/deputes_detoures
-  public/assets/imgs/deputes_original
   public/assets/imgs/deputes_webp
+  public/assets/imgs/deputes_original
   public/assets/imgs/deputes_nobg
   public/assets/imgs/deputes_nobg_webp
   public/assets/data/professions

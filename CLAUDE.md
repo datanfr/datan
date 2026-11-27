@@ -196,7 +196,8 @@ acquittement (cf. « Imports »). Planification Windows : `bin\planifier-sync.ps
 **Tout ne vient pas des Tricoteuses.** Restent à la charge de Datan : le lien
 scrutin → dossier et scrutin → amendement (l'Assemblée ne le publie que depuis
 2026, et sur 75 % des scrutins seulement — le legacy le scrape sur
-`assemblee-nationale.fr/dyn/`), le détourage des photos, les parrainages et les
+`assemblee-nationale.fr/dyn/`), les portraits carrés des députés téléchargés
+depuis `assemblee-nationale.fr/dyn/static/tribun/`, les parrainages et les
 réseaux sociaux des députés.
 
 ## Seconde source : la base de production

@@ -62,6 +62,12 @@ comprise : ce sont des noms que des réutilisations lisent. Les écarts :
   écrivaient de chaque groupe qu'il « regroupe les députés non affiliés à un
   groupe parlementaire » (branche par défaut, faute de `positionPolitique`).
 
+## Photographies
+
+- **Pas de détourage automatique des portraits de députés.** Quand son WebP
+  carré manque, le sync télécharge la photo carrée officielle de l'Assemblée et
+  la convertit en WebP ; les anciennes sorties du détourage sont ignorées.
+
 ## Résumés d'amendements
 
 - **Le résumé IA ne s'affiche au public qu'une fois relu** (`resume_relu`),

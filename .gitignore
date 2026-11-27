@@ -29,14 +29,8 @@
 # tomber la page d'accueil en 500 (`source('@public/assets/imgs/france_map/
 # map.svg')` introuvable). Deux dossiers, deux natures : rien ne se croise.
 /public/build/
-# Les photos de députés sont **regénérées** par `app:import:photos` (cf.
-# ImportPhotosCommand::DOSSIER_PUBLIC), donc par le sync quotidien. Les
-# committer alourdirait le dépôt de 5,4 Mo pour rien, et les figerait au jour
-# du commit.
+# Anciennes photos importées depuis le dépôt des Tricoteuses ; le sync ne les produit plus.
 /public/assets/imgs/deputes/
-# Même raison pour leur détourage, produit par `app:photos:detourer` à partir
-# des précédentes.
-/public/assets/imgs/deputes_detoures/
 # Les quatre jeux du legacy (détourés à la main, remove.bg) : 280 Mo qui ne
 # vivent que dans shared/ sur le serveur (bin/deployer.sh), comme les CSV
 # récrits chaque jour par app:opendata:publier.

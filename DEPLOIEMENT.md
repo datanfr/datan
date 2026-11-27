@@ -374,7 +374,7 @@ contrôle *Qualité* passe d'abord : rien ne part sur le serveur sans lui.
 ├── .env.local  .my.cnf     au-dessus de la racine web, jamais servis
 └── shared/
     ├── var/log/  var/tricoteuses/  var/scraper-scrutins.json  var/*.lock
-    ├── public/assets/imgs/deputes/  public/assets/imgs/deputes_detoures/
+    ├── public/assets/imgs/deputes_webp/
     ├── public/assets/data/professions/
     └── sauvegardes/
 ```
@@ -386,9 +386,9 @@ Une version est effacée au bout de trois : ce qui doit durer vit donc hors de
 ne peuvent pas vivre à la racine, où `public` est un lien vers la version
 servie et non un dossier.
 
-Les portraits sont dans `shared/` parce que le sync quotidien les **régénère
-dans `public/`** : une version neuve qui ne les verrait pas servirait des fiches
-sans photo jusqu'au lendemain.
+Les portraits WebP sont dans `shared/` parce que le sync quotidien les
+télécharge s'ils manquent : une version neuve qui ne les verrait pas servirait
+des fiches sans photo jusqu'au lendemain.
 
 ### Cohabiter avec le legacy
 
