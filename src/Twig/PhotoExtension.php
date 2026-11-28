@@ -2,7 +2,6 @@
 
 namespace App\Twig;
 
-use App\Command\DetourerPhotosCommand;
 use App\Command\ImportPhotosCommand;
 use App\Entity\Depute;
 use Symfony\Component\Asset\Packages;
@@ -14,7 +13,9 @@ use Twig\TwigFunction;
  * Adresse de la photographie d'un député, avec repli sur le visage générique du
  * site quand elle manque.
  *
- * **Quatre jeux de photos, et l'ordre entre eux compte.**
+ * Le WebP carré téléchargé depuis l'Assemblée est prioritaire. Les anciens
+ * jeux conservés sur le serveur restent un repli pour les députés historiques
+ * qui ne figurent pas dans la série de photos de la 17e législature.
  *
  * - `assets/imgs/deputes_original/depute_<id>.png` — l'original recadré, 240 × 240
  *   depuis la 17e (`card_home.php:7`), 150 × 192 avant. **Son fond de studio est
@@ -25,15 +26,13 @@ use Twig\TwigFunction;
  *   sans cette rectification le prochain lecteur croit à un défaut de portage.
  * - `assets/imgs/deputes_nobg/depute_<id>.png` — celui-là est bien détouré, en
  *   150 × 192. Le site s'en sert sur les législatures passées.
- * - `assets/imgs/deputes_detoures/<id>.png` — notre détourage automatique
- *   ({@see DetourerPhotosCommand}), à défaut des deux précédents.
- * - `assets/imgs/deputes/<id>.jpg` — le portrait brut de l'Assemblée, publié
- *   par {@see ImportPhotosCommand} depuis le dépôt des Tricoteuses.
+ * - `assets/imgs/deputes_webp/depute_<id>_webp.webp` — le portrait carré de
+ *   l'Assemblée converti en WebP par {@see ImportPhotosCommand}.
  *
  * Les deux premiers jeux sont produits à la main, pèsent une centaine de
  * mégaoctets, ne se régénèrent pas et ne vivent que sur le serveur, dans
- * `shared/` (`DOSSIERS_PARTAGES` de `bin/deployer.sh`). Les deux derniers sont, eux,
- * reconstructibles ici — d'où leur rang de repli.
+ * `shared/` (`DOSSIERS_PARTAGES` de `bin/deployer.sh`). Le jeu carré est
+ * complété par le sync quotidien pour les députés en exercice.
  *
  * L'existence du fichier fait foi : rien en base ne dit qui a une photo, et
  * c'est voulu — une colonne le prétendrait sans jamais être vérifiée.
@@ -47,35 +46,20 @@ class PhotoExtension extends AbstractExtension
     /** Le visage générique qu'affichaient jusqu'ici toutes les fiches. */
     private const PLACEHOLDER = 'assets/imgs/placeholder/placeholder-face.png';
 
-    /** Portraits détourés et recadrés carré, servis à partir de la 17e législature. */
+    /** Ancien portrait recadré carré, conservé en PNG. */
     private const CARRES = 'assets/imgs/deputes_original';
 
     /** Portraits détourés au format 150 × 192, servis avant la 17e. */
     private const DETOURES = 'assets/imgs/deputes_nobg';
 
     /**
-     * Les jumeaux WebP des deux jeux ci-dessus : la même image, dix à vingt
-     * fois moins lourde (`depute_<id>_webp.webp`, ~10 Ko contre ~130 Ko pour le
-     * PNG). Le site d'origine les proposait en premier dans une balise
-     * `<picture>`, le PNG ne servant qu'aux navigateurs sans WebP — il n'en
-     * reste plus. Ne rendre que le PNG, comme on l'a fait quelques heures
-     * après avoir recopié ces jeux, alourdissait chaque portrait d'autant :
-     * 77 Mo pour la liste des 577 députés.
+     * Les WebP des jeux historiques. Pour le jeu carré, le même dossier reçoit
+     * aussi les portraits téléchargés directement en WebP, sans PNG associé.
      */
     private const JUMEAUX_WEBP = [
-        self::CARRES => 'assets/imgs/deputes_webp',
+        self::CARRES => ImportPhotosCommand::DOSSIER_PUBLIC,
         self::DETOURES => 'assets/imgs/deputes_nobg_webp',
     ];
-
-    /**
-     * Portraits détourés **par nous**, faute d'avoir les deux jeux ci-dessus.
-     *
-     * Ils viennent de {@see DetourerPhotosCommand} et ne passent qu'après le
-     * travail manuel : le jour où `deputes_original` et `deputes_nobg` sont
-     * recopiés depuis le serveur du site, ils reprennent la main sans qu'on
-     * touche à ce fichier.
-     */
-    private const DETOURES_AUTO = DetourerPhotosCommand::DOSSIER_PUBLIC;
 
     /** La 17e a inauguré le cadre carré ; avant, le portrait reste en hauteur. */
     private const PREMIERE_LEGISLATURE_CARREE = 17;
@@ -118,12 +102,9 @@ class PhotoExtension extends AbstractExtension
     }
 
     /**
-     * Le meilleur fichier disponible pour ce député, ou null s'il n'en a aucun.
-     *
-     * L'ordre suit celui du legacy — carré puis détouré selon la législature —
-     * mais l'autre jeu détouré est tenté avant de tomber sur le portrait brut :
-     * un député réélu à la 17e a souvent gardé son ancienne photo détourée, et
-     * elle vaut mieux qu'un portrait d'Assemblée rogné.
+     * Le WebP carré de l'Assemblée d'abord, puis les portraits historiques.
+     * Le chemin WebP ne dépend pas de la législature de la page : un député
+     * peut être affiché dans l'historique alors qu'il siège encore.
      *
      * @param array<string, mixed>|Depute|string|null $depute
      */
@@ -135,18 +116,17 @@ class PhotoExtension extends AbstractExtension
             return null;
         }
 
+        $webp = ImportPhotosCommand::DOSSIER_PUBLIC . '/depute_' . $identifiant . '_webp.webp';
+        if (isset($this->index(ImportPhotosCommand::DOSSIER_PUBLIC, '_webp.webp')['depute_' . $identifiant])) {
+            return $webp;
+        }
+
         $carree = !\is_array($depute)
             || (int) ($depute['legislature_last'] ?? self::PREMIERE_LEGISLATURE_CARREE) >= self::PREMIERE_LEGISLATURE_CARREE;
 
         $candidats = $carree
             ? [[self::CARRES, 'depute_', '.png'], [self::DETOURES, 'depute_', '.png']]
             : [[self::DETOURES, 'depute_', '.png'], [self::CARRES, 'depute_', '.png']];
-
-        // Notre propre détourage passe après les deux jeux faits à la main, et
-        // avant le portrait brut : à défaut du découpage du site, il en a au
-        // moins l'allure — pas de rectangle de fond bleu au milieu d'une carte.
-        $candidats[] = [self::DETOURES_AUTO, '', '.webp'];
-        $candidats[] = [ImportPhotosCommand::DOSSIER_PUBLIC, '', '.jpg'];
 
         foreach ($candidats as [$dossier, $prefixe, $extension]) {
             if (!isset($this->index($dossier, $extension)[$prefixe . $identifiant])) {
@@ -207,9 +187,8 @@ class PhotoExtension extends AbstractExtension
         $chemin = $this->racineProjet . '/public/' . $dossier;
         $this->index[$cle] = [];
 
-        // Tant que l'import n'a pas tourné — ou que les photos détourées n'ont
-        // pas été recopiées depuis le serveur — le dossier n'existe pas : le
-        // candidat suivant prend la main, sans erreur.
+        // Avant la première importation, le dossier peut ne pas exister :
+        // le candidat suivant prend alors la main.
         if (!is_dir($chemin)) {
             return $this->index[$cle];
         }

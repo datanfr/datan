@@ -111,9 +111,10 @@ APP_ENV=prod php bin/console app:sync:quotidien  # votes récents + portraits de
 
 Le dump vient du même moteur et se recharge tel quel, structure comprise
 (~1 min pour 1 Go). Le premier `app:sync:quotidien` clone 1,8 Go de dépôts et
-réimporte tout ; les suivants ne lisent que le delta (~50 s). Les portraits
-(`public/assets/imgs/deputes/`) ne sont pas versionnés : c'est lui qui les
-produit.
+réimporte tout ; les suivants ne lisent que le delta (~50 s, hors photos
+absentes à récupérer). Dans cette chaîne, `app:import:photos` vérifie les
+députés en exercice et ne télécharge que les portraits WebP manquants depuis
+`assemblee-nationale.fr/dyn/static/tribun/17/photos/carre/`.
 
 ### B. Depuis l'open data
 
