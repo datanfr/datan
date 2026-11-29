@@ -126,9 +126,9 @@ bascule du 16 novembre 2026 », retour arrière compris). Reste :
   `posts/inside/` des articles — référencées en absolu vers
   `https://datan.fr` dans 16 articles — se chargent bien.
 - [ ] **Abandonnés à la bascule, sciemment** : la sauvegarde SQL publique
-  (`assets/dataset_backup/`, 404 désormais) et l'API à clés du site d'origine
-  (`api/votes`, `api/tables`, `api/exposes`…), que plus rien n'appelait. À
-  consigner dans `DIFFERENCES.md` si quelqu'un les réclame.
+  (`assets/dataset_backup/`, 404 désormais) et les API à clés du site d'origine
+  (`api/votes`, `api/exposes`…), que plus rien n'appelait. À consigner dans
+  `DIFFERENCES.md` si quelqu'un les réclame.
 
 ## 4. Écarts avec datan.fr à instruire
 
