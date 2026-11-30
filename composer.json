@@ -8,7 +8,7 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "anthropic-ai/sdk": "^0.36.0",
-        "api-platform/core": "^4.4.6",
+        "api-platform/core": "^5.0.9",
         "doctrine/dbal": "^4.5",
         "doctrine/doctrine-bundle": "^3.3.2",
         "doctrine/doctrine-migrations-bundle": "^3.7",

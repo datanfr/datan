@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Repository\DossierRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -24,10 +24,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    operations: [
+        new Get(),
+        new GetCollection(parameters: [
+            'dossierId' => new QueryParameter(filter: new ExactFilter(), property: 'dossierId'),
+            'legislature' => new QueryParameter(filter: new ExactFilter(), property: 'legislature'),
+        ]),
+    ],
     normalizationContext: ['groups' => ['dossier:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: ['dossierId' => 'exact', 'legislature' => 'exact'])]
 class Dossier
 {
     #[ORM\Id]

@@ -2,11 +2,12 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
+use App\Api\IdentifiantOuIri;
 use App\Repository\FonctionGroupeRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -28,10 +29,16 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    operations: [
+        new Get(),
+        new GetCollection(parameters: [
+            'groupe' => new QueryParameter(filter: new ExactFilter(), property: 'groupe', provider: IdentifiantOuIri::class),
+            'depute' => new QueryParameter(filter: new ExactFilter(), property: 'depute', provider: IdentifiantOuIri::class),
+            'codeQualite' => new QueryParameter(filter: new ExactFilter(), property: 'codeQualite'),
+        ]),
+    ],
     normalizationContext: ['groups' => ['fonction_groupe:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: ['groupe' => 'exact', 'depute' => 'exact', 'codeQualite' => 'exact'])]
 class FonctionGroupe
 {
     /** Qualité des présidents de groupe, telle que publiée par l'Assemblée. */

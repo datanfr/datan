@@ -99,6 +99,12 @@ décryptages déjà produits sont à préserver comme des données de production
   entité exposée déclare `operations: [new Get(), new GetCollection()]`. Les
   écritures passent par l'espace de rédaction, le tableau de bord des députés ou
   les commandes d'import — jamais par `/api`.
+- **Un filtre d'API est un `QueryParameter` de `GetCollection`**, pas un
+  `#[ApiFilter]` (déprécié en 4.4, retiré en 6.0). Déclaré au niveau de la
+  classe, il s'annoncerait aussi sur la fiche. Une relation se filtre par
+  `ExactFilter` + `provider: IdentifiantOuIri::class` : `IriFilter` seul rend
+  0 résultat, sans erreur, à qui passe un identifiant nu (`?depute=10`).
+  Modèle commenté : `Depute`.
 
 ## Routage et adresses
 

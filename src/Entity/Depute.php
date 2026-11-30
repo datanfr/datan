@@ -2,12 +2,13 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\ApiFilter;
-use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\Serializer\Filter\PropertyFilter;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\DeputeRepository;
@@ -27,18 +28,35 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    //
+    // Les filtres sont des paramètres de la collection, et non plus des
+    // `#[ApiFilter]` (dépréciés depuis API Platform 4.4, retirés en 6.0) ; les
+    // noms d'adresse n'ont pas changé. Trois choix, les mêmes sur chaque entité :
+    // - `PartialSearchFilter(caseSensitive: true)` : la collation `_ci` rend
+    //   déjà le LIKE insensible à la casse, le mode par défaut y ajouterait un
+    //   LOWER() de chaque côté pour le même résultat ;
+    // - une relation (`groupe`, `depute`…) passe par `ExactFilter` et
+    //   {@see \App\Api\IdentifiantOuIri}, pour accepter l'identifiant comme
+    //   l'IRI : `IriFilter` ignore en silence un identifiant nu ;
+    // - `properties` vaut aussi sur la fiche (`Get`), comme l'ancien
+    //   PropertyFilter. Un tri sur plusieurs champs suit désormais l'ordre de
+    //   déclaration ci-dessous, et non plus celui de la requête.
+    operations: [
+        new Get(parameters: [
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+        new GetCollection(parameters: [
+            'mpId' => new QueryParameter(filter: new ExactFilter(), property: 'mpId'),
+            'lastname' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'lastname'),
+            'firstname' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'firstname'),
+            'groupe.libelleAbrev' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'groupe.libelleAbrev'),
+            'groupe.uid' => new QueryParameter(filter: new ExactFilter(), property: 'groupe.uid'),
+            'order[:property]' => new QueryParameter(filter: new SortFilter(), properties: ['lastname', 'firstname']),
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+    ],
     normalizationContext: ['groups' => ['depute:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: [
-    'mpId' => 'exact',
-    'lastname' => 'partial',
-    'firstname' => 'partial',
-    'groupe.libelleAbrev' => 'partial',
-    'groupe.uid' => 'exact',
-])]
-#[ApiFilter(OrderFilter::class, properties: ['lastname', 'firstname'])]
-#[ApiFilter(PropertyFilter::class)]
 class Depute
 {
     use TimestampableTrait;
@@ -162,7 +180,10 @@ class Depute
      * @var Collection<int, Mandat>
      */
     #[ORM\OneToMany(targetEntity: Mandat::class, mappedBy: 'depute')]
-    #[ORM\OrderBy(['legislature' => 'DESC'])]
+    // L'énumération et non la chaîne 'DESC', dépréciée par Doctrine ORM 3.6.
+    // `SortDirection` est une énumération de PHP 8.6, fournie avant par
+    // symfony/polyfill-php86, dont Doctrine dépend.
+    #[ORM\OrderBy(['legislature' => \SortDirection::Descending])]
     #[Groups(['depute:read'])]
     private Collection $mandats;
 
