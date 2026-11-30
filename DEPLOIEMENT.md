@@ -370,6 +370,7 @@ contrôle *Qualité* passe d'abord : rien ne part sur le serveur sans lui.
 ├── depot/                  miroir de l'artefact (rsync)
 ├── releases/<date>-<sha>/  versions complètes, les 3 dernières
 ├── current -> releases/…   la version servie
+├── corbeille/              versions et caches HTTP écartés, effacés en arrière-plan
 ├── public -> current/public  racine web du sous-domaine (lien fixe)
 ├── .env.local  .my.cnf     au-dessus de la racine web, jamais servis
 └── shared/

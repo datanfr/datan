@@ -2,11 +2,12 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\PartiRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -25,10 +26,15 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    operations: [
+        new Get(),
+        new GetCollection(parameters: [
+            'uid' => new QueryParameter(filter: new ExactFilter(), property: 'uid'),
+            'libelleAbrev' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'libelleAbrev'),
+        ]),
+    ],
     normalizationContext: ['groups' => ['parti:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: ['uid' => 'exact', 'libelleAbrev' => 'partial'])]
 class Parti
 {
     use TimestampableTrait;

@@ -187,13 +187,26 @@ if [[ ! -L "$RACINE/public" ]]; then
 fi
 
 etape "Ménage"
+# Rien ne s'efface ici : on déplace dans une corbeille, et l'effacement part en
+# arrière-plan. Un `rm -rf` de dizaines de milliers de petits fichiers (un
+# magasin de cache HTTP après une journée en ligne) est bridé par les limites
+# d'entrées-sorties de CloudLinux : 1 min 42 le 28/11, 44 min le 29/11, autant
+# de minutes où le workflow attendait une version déjà en ligne, et où l'effacement
+# disputait le disque au site et au réchauffage. Un `mv` dans le même système
+# de fichiers est un simple renommage, instantané.
+CORBEILLE=$RACINE/corbeille
+mkdir -p "$CORBEILLE"
+jeter() {
+  mv "$1" "$CORBEILLE/$(date +%Y%m%d-%H%M%S)-$$-$2"
+}
+
 # Trois versions au moins : PHP garde en cache la résolution des liens
 # symboliques (realpath_cache_ttl, 120 s par défaut), si bien que des requêtes
 # arrivent encore sur l'ancienne version juste après la bascule. Elle doit être
 # encore là, intacte.
 ls -1 "$RACINE/releases" | sort | head -n "-$CONSERVER" | while read -r ancienne; do
   if [[ "$ancienne" != "$ID" ]]; then
-    rm -rf "${RACINE:?}/releases/$ancienne"
+    jeter "$RACINE/releases/$ancienne" "$ancienne"
     echo "   - $ancienne"
   fi
 done
@@ -206,11 +219,24 @@ done
 ls -1 "$RACINE/releases" | sort | head -n -2 | while read -r ancienne; do
   for magasin in http_cache http_cache_fige; do
     if [[ -d "$RACINE/releases/$ancienne/var/cache/prod/$magasin" ]]; then
-      rm -rf "${RACINE:?}/releases/${ancienne:?}/var/cache/prod/$magasin"
+      jeter "$RACINE/releases/$ancienne/var/cache/prod/$magasin" "$ancienne-$magasin"
       echo "   - cache HTTP de $ancienne ($magasin)"
     fi
   done
 done
+
+# L'effacement, au plus bas des priorités processeur et disque (`ionice -c 3` :
+# seulement quand le disque est libre, s'il existe sur la machine). `flock` sans
+# `-n` : un déploiement rapproché attend que le précédent ait vidé la corbeille,
+# puis efface ce qui s'y est ajouté. `find -mindepth 1` plutôt qu'un glob : rien
+# n'est jamais effacé hors de la corbeille, même vide. Détaché comme le
+# réchauffage, pour ne pas retenir la session SSH.
+BASSE_PRIORITE=(nice -n 19)
+command -v ionice > /dev/null && BASSE_PRIORITE+=(ionice -c 3)
+nohup flock "$PARTAGE/var/corbeille.lock" "${BASSE_PRIORITE[@]}" sh -c \
+  'echo "== $(date) : $(ls -1 "$1" | wc -l) élément(s) à effacer"; find "$1" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; echo "== $(date) : corbeille vide"' \
+  _ "${CORBEILLE:?}" >> "$PARTAGE/var/log/corbeille.log" 2>&1 < /dev/null &
+echo "   effacement en arrière-plan (var/log/corbeille.log)"
 
 etape "Réchauffage du cache HTTP (arrière-plan, var/log/rechauffage.log)"
 # Le magasin du cache HTTP vit sous var/cache : la nouvelle version part à

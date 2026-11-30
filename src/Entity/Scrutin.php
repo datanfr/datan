@@ -2,12 +2,13 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\Serializer\Filter\PropertyFilter;
 use App\Entity\Trait\TimestampableTrait;
 use App\Repository\ScrutinRepository;
@@ -32,17 +33,21 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    operations: [
+        new Get(parameters: [
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+        new GetCollection(parameters: [
+            'uid' => new QueryParameter(filter: new ExactFilter(), property: 'uid'),
+            'legislature' => new QueryParameter(filter: new ExactFilter(), property: 'legislature'),
+            'sortCode' => new QueryParameter(filter: new ExactFilter(), property: 'sortCode'),
+            'titre' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'titre'),
+            'order[:property]' => new QueryParameter(filter: new SortFilter(), properties: ['dateScrutin', 'numero', 'legislature']),
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+    ],
     normalizationContext: ['groups' => ['scrutin:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: [
-    'uid' => 'exact',
-    'legislature' => 'exact',
-    'sortCode' => 'exact',
-    'titre' => 'partial',
-])]
-#[ApiFilter(OrderFilter::class, properties: ['dateScrutin', 'numero', 'legislature'])]
-#[ApiFilter(PropertyFilter::class)]
 class Scrutin
 {
     use TimestampableTrait;

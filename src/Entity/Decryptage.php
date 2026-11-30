@@ -2,13 +2,15 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SortFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
-use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\QueryParameter;
 use ApiPlatform\Serializer\Filter\PropertyFilter;
+use App\Api\IdentifiantOuIri;
 use App\Enum\DecryptageState;
 use App\Repository\DecryptageRepository;
 use Doctrine\DBAL\Types\Types;
@@ -31,20 +33,24 @@ use Symfony\Component\Serializer\Attribute\Groups;
     // aussi POST, PATCH et DELETE, sans exiger la moindre authentification :
     // un anonyme pouvait écrire en base. Les écritures passent par l'espace
     // de rédaction et par les commandes d'import, jamais par l'API.
-    operations: [new Get(), new GetCollection()],
+    operations: [
+        new Get(parameters: [
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+        new GetCollection(parameters: [
+            'legislature' => new QueryParameter(filter: new ExactFilter(), property: 'legislature'),
+            'voteNumero' => new QueryParameter(filter: new ExactFilter(), property: 'voteNumero'),
+            'slug' => new QueryParameter(filter: new ExactFilter(), property: 'slug'),
+            'state' => new QueryParameter(filter: new ExactFilter(), property: 'state'),
+            'title' => new QueryParameter(filter: new PartialSearchFilter(caseSensitive: true), property: 'title'),
+            'categorie' => new QueryParameter(filter: new ExactFilter(), property: 'categorie', provider: IdentifiantOuIri::class),
+            'categorie.slug' => new QueryParameter(filter: new ExactFilter(), property: 'categorie.slug'),
+            'order[:property]' => new QueryParameter(filter: new SortFilter(), properties: ['createdAt', 'modifiedAt', 'voteNumero', 'legislature', 'title']),
+            'properties' => new QueryParameter(filter: new PropertyFilter()),
+        ]),
+    ],
     normalizationContext: ['groups' => ['decryptage:read']],
 )]
-#[ApiFilter(SearchFilter::class, properties: [
-    'legislature' => 'exact',
-    'voteNumero' => 'exact',
-    'slug' => 'exact',
-    'state' => 'exact',
-    'title' => 'partial',
-    'categorie' => 'exact',
-    'categorie.slug' => 'exact',
-])]
-#[ApiFilter(OrderFilter::class, properties: ['createdAt', 'modifiedAt', 'voteNumero', 'legislature', 'title'])]
-#[ApiFilter(PropertyFilter::class)]
 class Decryptage
 {
     #[ORM\Id]
