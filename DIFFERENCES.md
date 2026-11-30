@@ -138,6 +138,17 @@ comprise : ce sont des noms que des réutilisations lisent. Les écarts :
 - Pages `/commissions`, pages `/legislature-N`, listes historiques de groupes,
   plan de site des inactifs étendu aux 14e-16e, groupes NI.
 - API en lecture seule sous `/api`.
+- **L'export des tables remplace `api/tables`.** Le site d'origine servait
+  douze tables en JSON paginé, à des clés émises dans `admin/api-keys`. Ici,
+  `app:export:tables` écrit chaque matin un `.csv.gz` par table (amendements,
+  décryptages, députés, dossiers, groupes, mandats d'organe, organes, scrutins,
+  votes) et un manifeste, servis sous `/export/tables` aux porteurs d'un jeton
+  émis par un administrateur dans `/admin/jetons-export`. Les tables sont les
+  nôtres, pas celles du legacy (`votes_info`, `deputes_last`…), et ses
+  adresses ne sont pas reprises : seuls quelques scripts internes les
+  appelaient, jamais un lien indexé. Les tables sortent brutes, résumés IA non
+  relus et décryptages non publiés compris : l'export sert à l'analyse interne,
+  pas à la publication.
 
 ## Laissé de côté sciemment
 

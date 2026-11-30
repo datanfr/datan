@@ -30,6 +30,7 @@ synchronisations sur vingt ont reçu un SIGHUP entre le 27/10 et le 15/11.
 | `app:calcul:statistiques-deputes` | Participation, loyauté, proximité par groupe de la fiche député | ~15 s |
 | `app:opendata:publier` | Récrit les quatre CSV publics d'`assets/opendata/` (députés et groupes, en activité et historique) sur les classements du jour. Le téléversement sur data.gouv (`--televerser`) n'est ajouté qu'à la bascule | < 1 s |
 | `app:cache:rechauffer` | Vide le cache HTTP puis y remet les ~2 500 pages les plus lues (accueil, listes, députés en exercice, groupes, partis, départements, élections, blog, scrutins décryptés ; pas les communes). Les pages vivantes restent en cache un jour : c'est cette purge qui rend les nouveaux scrutins visibles, et le réchauffage qui évite au premier visiteur d'attendre le rendu (0,3 à 1,7 s au lieu de ~30 ms). Les pages figées (élections, communes, législatures closes) ne sont pas vidées, sauf avec `--tout` | ~6 min |
+| `app:export:tables` | Récrit l'image CSV des neuf tables ouvertes aux jetons d'export (`var/exports/tables/`, servie par `/export/tables`) : un `.csv.gz` par table et un `manifeste.json`. Une seule transaction à instantané, des fichiers substitués seulement si tous ont réussi — sinon l'image de la veille reste servie. Tables brutes, brouillons et résumés IA non relus compris : réservé à l'analyse interne | ~15 s |
 
 `app:sync:quotidien` déroule lui-même, dans cet ordre : moisson des dépôts,
 acteurs, organes hors table dédiée, commissions, profils sociaux, photos
@@ -85,7 +86,7 @@ lecture — **cron arrête la commande à la fin de la ligne**, la continuation 
 antislash n'est pas garantie d'une implémentation à l'autre.
 
 ```cron
-# Mise à jour quotidienne — 6 h 20. Une seule entrée, sourde au SIGHUP ; les quatre
+# Mise à jour quotidienne — 6 h 20. Une seule entrée, sourde au SIGHUP ; les cinq
 # commandes s'enchaînent dans l'ordre et le réchauffage (donc la purge) a lieu
 # même si le sync a échoué. Un verrou pris se journalise « SAUTE », pas « ECHEC ».
 20 6 * * * cd /var/www/datan && trap '' HUP && { echo "===== $(date) ====="; \
@@ -93,8 +94,9 @@ antislash n'est pas garantie d'une implémentation à l'autre.
   APP_ENV=prod php bin/console app:calcul:statistiques-deputes --no-ansi; c=$?; \
   APP_ENV=prod php bin/console app:opendata:publier --no-ansi; o=$?; \
   APP_ENV=prod php bin/console app:cache:rechauffer --no-ansi; r=$?; \
-  echo "BILAN sync=$s statistiques=$c opendata=$o rechauffage=$r"; \
-  [ $s -eq 0 ] && [ $c -eq 0 ] && [ $o -eq 0 ] && [ $r -eq 0 ]'; \
+  APP_ENV=prod php bin/console app:export:tables --no-ansi; x=$?; \
+  echo "BILAN sync=$s statistiques=$c opendata=$o rechauffage=$r export=$x"; \
+  [ $s -eq 0 ] && [ $c -eq 0 ] && [ $o -eq 0 ] && [ $r -eq 0 ] && [ $x -eq 0 ]'; \
   e=$?; if [ $e -eq 75 ]; then echo "SAUTE : verrou pris"; elif [ $e -ne 0 ]; then echo "ECHEC (code $e)"; fi; \
   echo "===== fin $(date) ====="; } >> var/log/sync-quotidien.log 2>&1
 ```
@@ -206,8 +208,8 @@ n'a sa place dans une tâche planifiée.
 
 - Journal : `var/log/sync-quotidien.log` — `===== date =====` et
   `===== fin date =====` encadrent chaque exécution, chaque étape porte son heure
-  de début (heure de Paris), `BILAN sync=… statistiques=… rechauffage=…` donne
-  les trois codes, `ECHEC (code N)` une sortie non nulle, `SAUTE` un verrou
+  de début (heure de Paris), `BILAN sync=… statistiques=… opendata=… rechauffage=… export=…`
+  donne les cinq codes, `ECHEC (code N)` une sortie non nulle, `SAUTE` un verrou
   pris. Le sync s'arrête à la première étape en échec, n'acquitte rien — la
   prochaine exécution reprend le delta — et purge quand même le cache HTTP si
   une étape a écrit.

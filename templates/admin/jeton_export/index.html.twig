@@ -1,0 +1,133 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Jetons d'export{% endblock %}
+
+{% block body %}
+  {% set adresse = url('export_tables_manifeste') %}
+
+  <p class="mt-2">
+    Un jeton ouvre le téléchargement de l'<strong>image CSV des tables</strong> de Datan, refaite chaque matin après
+    la synchronisation : un fichier <code>&lt;table&gt;.csv.gz</code> par table, décrit par un manifeste.
+    Un jeton par personne ou par usage : chacun se révoque sans couper les autres.
+  </p>
+  <p class="alert alert-info">
+    Les tables sortent <strong>brutes</strong> : résumés d'amendement par IA non relus, décryptages en brouillon et
+    identifiants des comptes de la rédaction compris. Un jeton est donc réservé à l'analyse interne ; un fichier tiré de
+    l'export pour être publié se filtre d'abord sur <code>resume_relu</code> et <code>state</code>.
+  </p>
+
+  {% if jeton_cree is defined %}
+    <div class="alert alert-warning">
+      <p class="mb-2">Jeton « {{ jeton_cree_libelle }} » émis. <strong>Copiez-le maintenant : il ne sera plus jamais affiché.</strong></p>
+      <input type="text" class="form-control text-monospace" value="{{ jeton_cree }}" readonly onclick="this.select()" aria-label="Jeton émis">
+    </div>
+  {% endif %}
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Émettre un jeton</h2></div>
+    <div class="card-body">
+      <form method="post" action="{{ path('admin_jeton_export_creer') }}" class="form-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('creer_jeton_export') }}">
+        <label for="libelle" class="mr-2">Pour qui, pour quoi</label>
+        <input type="text" id="libelle" name="libelle" class="form-control mr-2" maxlength="100" required placeholder="Awenig — analyses R">
+        <button type="submit" class="btn btn-primary">Émettre</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <table class="table table-striped mb-0">
+        <caption class="sr-only">Jetons d'export émis</caption>
+        <thead>
+          <tr>
+            <th scope="col">Libellé</th>
+            <th scope="col">Début du jeton</th>
+            <th scope="col">Émis</th>
+            <th scope="col">Dernier usage</th>
+            <th scope="col" class="text-right">État</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for jeton in jetons %}
+            <tr{% if jeton.estRevoque %} class="text-muted"{% endif %}>
+              <td class="font-weight-bold">{{ jeton.libelle }}</td>
+              <td class="text-monospace">{{ jeton.prefixe }}…</td>
+              <td>{{ jeton.creeLe|date('d/m/Y') }}{% if jeton.creePar %} par {{ jeton.creePar.nom }}{% endif %}</td>
+              <td>{{ jeton.dernierUsageLe ? jeton.dernierUsageLe|date('d/m/Y à H:i') : 'jamais' }}</td>
+              <td class="text-right">
+                {% if jeton.estRevoque %}
+                  révoqué le {{ jeton.revoqueLe|date('d/m/Y') }}
+                {% else %}
+                  <form method="post" action="{{ path('admin_jeton_export_revoquer', {id: jeton.id}) }}" class="d-inline"
+                        onsubmit="return confirm('Révoquer ce jeton ? Les scripts qui s\'en servent seront refusés.');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('revoquer_jeton_export_' ~ jeton.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Révoquer</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-center p-4">Aucun jeton émis.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Image actuelle</h2></div>
+    <div class="card-body">
+      {% if manifeste %}
+        <p>Produite le {{ manifeste.genere_le|date('d/m/Y à H:i') }}.</p>
+        <table class="table table-sm mb-0">
+          <thead><tr><th scope="col">Table</th><th scope="col" class="text-right">Lignes</th><th scope="col" class="text-right">Fichier</th></tr></thead>
+          <tbody>
+            {% for table, description in manifeste.tables %}
+              <tr>
+                <td class="text-monospace">{{ table }}</td>
+                <td class="text-right">{{ description.lignes|number_format(0, ',', ' ') }}</td>
+                <td class="text-right">{{ (description.octets / 1048576)|number_format(1, ',', ' ') }} Mo</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mb-0">Aucune image encore produite : elle l'est chaque matin par <code>app:export:tables</code>, après la synchronisation.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 class="card-title">Mode d'emploi</h2></div>
+    <div class="card-body">
+      <p>
+        Le jeton se passe dans l'en-tête <code>Authorization</code>, jamais dans l'adresse. Le garder dans une variable
+        d'environnement du poste (<code>DATAN_JETON</code>) plutôt que dans le script. Le manifeste
+        (<code>{{ adresse }}</code>) liste les tables, leurs colonnes, leur nombre de lignes et l'empreinte SHA-256 de
+        chaque fichier : un script peut ne retélécharger que ce qui a changé.
+      </p>
+      <p class="mb-1 font-weight-bold">En ligne de commande</p>
+<pre class="bg-light p-2"><code>curl -H "Authorization: Bearer $DATAN_JETON" {{ adresse }}
+curl -H "Authorization: Bearer $DATAN_JETON" -o vote.csv.gz {{ adresse }}/vote.csv.gz</code></pre>
+      <p class="mb-1 font-weight-bold">Python</p>
+<pre class="bg-light p-2"><code>import os, requests, pandas as pd
+
+entete = {"Authorization": "Bearer " + os.environ["DATAN_JETON"]}
+manifeste = requests.get("{{ adresse }}", headers=entete).json()
+for table, info in manifeste["tables"].items():
+    reponse = requests.get("{{ adresse }}/" + info["fichier"], headers=entete)
+    reponse.raise_for_status()
+    open(info["fichier"], "wb").write(reponse.content)
+
+votes = pd.read_csv("vote.csv.gz")</code></pre>
+      <p class="mb-1 font-weight-bold">R</p>
+<pre class="bg-light p-2 mb-0"><code>library(httr2)
+
+request("{{ adresse }}/vote.csv.gz") |>
+  req_auth_bearer_token(Sys.getenv("DATAN_JETON")) |>
+  req_perform(path = "vote.csv.gz")
+votes &lt;- readr::read_csv("vote.csv.gz")</code></pre>
+    </div>
+  </div>
+{% endblock %}

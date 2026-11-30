@@ -128,7 +128,8 @@ bascule du 16 novembre 2026 », retour arrière compris). Reste :
 - [ ] **Abandonnés à la bascule, sciemment** : la sauvegarde SQL publique
   (`assets/dataset_backup/`, 404 désormais) et les API à clés du site d'origine
   (`api/votes`, `api/exposes`…), que plus rien n'appelait. À consigner dans
-  `DIFFERENCES.md` si quelqu'un les réclame.
+  `DIFFERENCES.md` si quelqu'un les réclame. `api/tables`, réclamée pour des
+  analyses en Python et R, est devenue l'export CSV par jeton (`/export/tables`).
 
 ## 4. Écarts avec datan.fr à instruire
 

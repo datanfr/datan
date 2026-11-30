@@ -59,13 +59,14 @@
                `$type == 'mp'` de `dashboard/header.php` du legacy. Rédacteur et
                administrateur voient les mêmes sections : dans l'application
                d'origine, seul le bloc « Clés API » était réservé à
-               l'administrateur (`is_admin()`), et il n'est pas porté. La
-               distinction de rôle joue à l'intérieur des sections (publier,
-               reprendre un contenu publié, supprimer), pas sur le menu — à une
-               exception près, les demandes de compte député : l'écran n'existe
-               pas dans le legacy (la validation y passait par un lien envoyé à
-               l'adresse institutionnelle) et l'approbation crée un compte,
-               geste réservé à l'administrateur. #}
+               l'administrateur (`is_admin()`) ; ses jetons d'export en ont
+               repris la place. La distinction de rôle joue à l'intérieur des
+               sections (publier, reprendre un contenu publié, supprimer), pas
+               sur le menu — à deux exceptions près, ces jetons et les demandes
+               de compte député : cet écran-là n'existe pas dans le legacy (la
+               validation y passait par un lien envoyé à l'adresse
+               institutionnelle) et l'approbation crée un compte, geste réservé
+               à l'administrateur. #}
             <li class="nav-item">
               <a href="{{ path('admin_decryptage_index') }}" class="nav-link">
                 <i class="nav-icon far fa-file-alt"></i>
@@ -199,6 +200,14 @@
                 <a href="{{ path('admin_demande_compte_index') }}" class="nav-link">
                   <i class="nav-icon far fa-id-card"></i>
                   <p>Demandes de compte</p>
+                </a>
+              </li>
+              {# Héritier du bloc « Clés API » du legacy, lui aussi réservé à
+                 l'administrateur : un jeton ouvre l'export brut des tables. #}
+              <li class="nav-item">
+                <a href="{{ path('admin_jeton_export_index') }}" class="nav-link">
+                  <i class="nav-icon fas fa-key"></i>
+                  <p>Jetons d'export</p>
                 </a>
               </li>
             {% endif %}

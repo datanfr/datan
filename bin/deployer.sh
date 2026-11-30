@@ -46,9 +46,14 @@ export APP_ENV=prod APP_DEBUG=0
 # `opendata` reçoit les CSV d'`app:opendata:publier`, dont l'adresse est
 # publique depuis 2021 : une version neuve ne doit pas les faire disparaître
 # jusqu'au prochain passage de la commande.
+#
+# `var/exports` porte l'image CSV des tables (`app:export:tables`), servie aux
+# porteurs d'un jeton : même raison, une version neuve répondrait 503 jusqu'au
+# lendemain matin.
 DOSSIERS_PARTAGES=(
   var/log
   var/tricoteuses
+  var/exports
   public/assets/imgs/deputes_webp
   public/assets/imgs/deputes_original
   public/assets/imgs/deputes_nobg

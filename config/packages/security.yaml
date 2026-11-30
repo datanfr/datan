@@ -18,6 +18,16 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js|assets)/
             security: false
+        # L'image CSV des tables (app:export:tables), pour des scripts d'analyse
+        # lancés de n'importe quel poste : un jeton émis dans /admin/jetons-export,
+        # en `Authorization: Bearer …`. Sans session (`stateless`), et à part du
+        # pare-feu principal : un jeton n'ouvre que ces fichiers, et une session
+        # de la rédaction ne les ouvre pas. Sans jeton valable, 401.
+        export:
+            pattern: ^/export/
+            stateless: true
+            access_token:
+                token_handler: App\Security\JetonExportHandler
         main:
             lazy: true
             provider: redaction
@@ -62,6 +72,7 @@ security:
         - { path: ^/api, roles: PUBLIC_ACCESS, methods: [GET, HEAD, OPTIONS] }
         - { path: ^/api, roles: ROLE_ADMIN }
         - { path: ^/admin, roles: ROLE_REDACTEUR }
+        - { path: ^/export/, roles: ROLE_EXPORT_TABLES }
         # L'espace où un député rédige ses explications de vote. ROLE_DEPUTE
         # n'échoit qu'aux comptes rattachés à un député : un administrateur
         # n'entre pas ici, et n'y aurait d'ailleurs pas d'identité.
