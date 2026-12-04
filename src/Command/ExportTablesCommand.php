@@ -60,6 +60,7 @@ class ExportTablesCommand extends Command
         'organe',
         'scrutin',
         'vote',
+        'vote_groupe'
     ];
 
     /**
