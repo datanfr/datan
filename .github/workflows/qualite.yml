@@ -1,9 +1,9 @@
 name: Qualité
 
-# Le dépôt n'a pas de tests : ces contrôles sont donc le seul filet avant la
-# production. Ils sont choisis pour attraper ce qui casse réellement ici — un
-# gabarit Twig invalide, un service mal câblé, et surtout une migration qui ne
-# décrit plus les entités.
+# Le filet avant la production : un gabarit Twig invalide, un service mal
+# câblé, une migration qui ne décrit plus les entités, puis PHPUnit — les tests
+# unitaires, et chaque page publique et chaque ancienne adresse rejouées sur le
+# jeu de données de tests/donnees/.
 # Pas de déclencheur sur push vers master : deploiement.yml l'y appelle déjà,
 # et le contrôle tournerait deux fois.
 on:
@@ -14,7 +14,7 @@ on:
 
 jobs:
   controles:
-    name: Lint et schéma
+    name: Lint, schéma et tests
     runs-on: ubuntu-latest
 
     services:
@@ -53,7 +53,8 @@ jobs:
         with:
           php-version: '8.4'
           # mysqli et non pdo_mysql : le DSN du projet est « mysqli:// ».
-          extensions: ctype, iconv, intl, mysqli, mbstring, xml, zip
+          # gd : la conversion des portraits en WebP, et son test.
+          extensions: ctype, iconv, intl, mysqli, mbstring, xml, zip, gd
           coverage: none
           tools: composer:v2
 
@@ -86,3 +87,20 @@ jobs:
 
       - name: Schéma conforme aux entités
         run: php bin/console doctrine:schema:validate --no-ansi
+
+      # Les tests vident et rechargent leur propre base (tests/bootstrap.php),
+      # que le compte datan ne peut pas créer : le service ne crée que la sienne.
+      - name: Base de test
+        run: >-
+          docker exec ${{ job.services.mariadb.id }} mariadb -uroot -pdatan -e
+          "CREATE DATABASE datan_symfony_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          GRANT ALL ON datan_symfony_test.* TO 'datan'@'%';"
+
+      # base.html.twig lit la feuille compilée : sans elle, toute page tombe en 500.
+      - name: Feuille de style
+        run: php bin/console sass:build --no-ansi
+
+      # APP_ENV=test est imposé par phpunit.xml.dist, par-dessus l'APP_ENV=prod
+      # du job ; la base reçoit le suffixe « _test » (config/packages/doctrine.yaml).
+      - name: PHPUnit
+        run: php bin/phpunit --no-progress

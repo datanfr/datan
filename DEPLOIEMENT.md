@@ -302,7 +302,7 @@ est l'étiquette `legacy-codeigniter`.
       ssh-keyscan -p 22 datan.remikel.fr                # pour SSH_HOTE_CLE_PUBLIQUE
       ```
 - [ ] **Protéger `master`** : exiger que le workflow *Qualité* passe avant fusion.
-      C'est le seul garde-fou, le dépôt n'ayant aucun test.
+      Il porte les contrôles statiques et toute la suite PHPUnit.
 
 ---
 
@@ -313,7 +313,9 @@ Deux workflows sont posés dans `.github/workflows/`.
 ### `qualite.yml` — à chaque push et pull request
 
 Syntaxe PHP, gabarits Twig, YAML, conteneur de services, puis **les migrations
-rejouées sur une base vierge** suivies de `doctrine:schema:validate`.
+rejouées sur une base vierge** suivies de `doctrine:schema:validate`, et enfin
+PHPUnit : chaque page publique et chaque ancienne adresse rejouées sur le jeu de
+`tests/donnees/` (cf. son README).
 
 La base d'intégration est en **MariaDB 11.4, celle du serveur (11.4.13) et du
 poste de développement**, et elle est vierge. C'est tout l'intérêt du contrôle : une
@@ -322,8 +324,6 @@ C'est arrivé lors de la première restauration, sur une préproduction en 10.6 
 `utf8mb4_uca1400_ai_ci`, collation apparue en MariaDB 11.4, et l'import s'est
 arrêté dessus (`#1273 Unknown collation`). Avec ce workflow, l'écart se voit à la
 pull request, pas au milieu d'un chargement de 1 Go.
-
-C'est aussi le seul filet du dépôt : il n'y a aucun test.
 
 ### `deploiement.yml` — sur push vers `master`
 

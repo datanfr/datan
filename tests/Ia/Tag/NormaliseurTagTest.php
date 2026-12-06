@@ -3,6 +3,7 @@
 namespace App\Tests\Ia\Tag;
 
 use App\Ia\Tag\NormaliseurTag;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class NormaliseurTagTest extends TestCase
@@ -10,9 +11,8 @@ final class NormaliseurTagTest extends TestCase
     /**
      * Variantes relevées dans `amendements_tags` de la production : elles
      * doivent se rejoindre sans IA.
-     *
-     * @dataProvider variantes
      */
+    #[DataProvider('variantes')]
     public function testLesVariantesSimplesOntLaMemeCle(string $a, string $b): void
     {
         self::assertSame(NormaliseurTag::slug($a), NormaliseurTag::slug($b));
@@ -32,7 +32,7 @@ final class NormaliseurTagTest extends TestCase
         yield 'ligature' => ['œuvres', 'oeuvre'];
     }
 
-    /** @dataProvider distincts */
+    #[DataProvider('distincts')]
     public function testLesNotionsDifferentesRestentDistinctes(string $a, string $b): void
     {
         self::assertNotSame(NormaliseurTag::slug($a), NormaliseurTag::slug($b));

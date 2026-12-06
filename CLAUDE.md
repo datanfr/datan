@@ -510,6 +510,11 @@ verse pas l'environnement : le préfixe est ignoré sans un mot et `.env.local`
 gagne. Le signe : l'en-tête `Age:` (HttpCache) au lieu de `X-Debug-Token`.
 Remède : `php -d variables_order=EGPCS -S …`.
 
+**Les tests** : `bin/phpunit` rejoue chaque page publique et chaque ancienne
+adresse sur `datan_symfony_test`, que `tests/bootstrap.php` remplit depuis
+`tests/donnees/` (son README dit comment refaire le jeu). Une route publique
+ajoutée sans adresse testée fait échouer `RoutesCouvertesTest`.
+
 **Un temps de réponse se mesure depuis le serveur.** Depuis un poste, le délai
 jusqu'au premier octet contient un aller-retour réseau — 300 ms le 16/11/2026,
 quand une page en cache en coûtait 16 au serveur — et l'on avait conclu d'une

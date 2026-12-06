@@ -3,6 +3,7 @@
 namespace App\Tests\Depute;
 
 use App\Depute\Anciennete;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class AncienneteTest extends TestCase
@@ -17,7 +18,7 @@ final class AncienneteTest extends TestCase
         yield 'arrondi à l\'année la plus proche' => [3100, '8 ans'];
     }
 
-    /** @dataProvider durees */
+    #[DataProvider('durees')]
     public function testEnLettres(int $jours, string $attendu): void
     {
         self::assertSame($attendu, Anciennete::enLettres($jours));

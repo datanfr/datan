@@ -118,14 +118,14 @@ class ImportPhotosCommand extends Command
 
             $temporaire = tempnam($destination, '.photo-');
             if ($temporaire === false) {
-                imagedestroy($image);
                 $io->warning(sprintf('Impossible de créer un fichier temporaire pour %s.', $mpId));
                 ++$echecs;
                 continue;
             }
 
+            // Pas d'imagedestroy() : sans effet depuis PHP 8.0, déprécié en 8.5 ;
+            // l'image est libérée avec la variable.
             $convertie = @imagewebp($image, $temporaire, self::QUALITE_WEBP);
-            imagedestroy($image);
 
             if (!$convertie || !@chmod($temporaire, 0o644) || !@rename($temporaire, $cible)) {
                 @unlink($temporaire);

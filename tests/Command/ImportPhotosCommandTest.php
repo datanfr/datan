@@ -82,7 +82,6 @@ final class ImportPhotosCommandTest extends TestCase
         ob_start();
         imagejpeg($image);
         $contenu = (string) ob_get_clean();
-        imagedestroy($image);
 
         return $contenu;
     }
