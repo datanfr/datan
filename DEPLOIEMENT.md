@@ -419,7 +419,7 @@ sauvegarde vont dans `~/symfony.datan.fr/.my.cnf`.
 
 ### PHP 7.4 aujourd'hui, 8.4 demain
 
-Le compte sert encore datan.fr en **PHP 7.4** ; Symfony 8.1 exige 8.4.
+Le compte sert encore datan.fr en **PHP 7.4** ; Symfony 8.2 exige 8.4.
 
 - **En ligne de commande**, ce n'est pas bloquant : cPanel installe les
   versions côte à côte, et `bin/serveur-commun.sh` cherche un PHP ≥ 8.4 parmi

@@ -1,7 +1,7 @@
 # Datan
 
 Décryptage des votes de l'Assemblée nationale — <https://datan.fr>.
-Symfony 8.1, PHP 8.4, MariaDB 11.4.13 — en local comme en production.
+Symfony 8.2, PHP 8.4, MariaDB 11.4.13 — en local comme en production.
 
 Conventions et pièges métier : [CLAUDE.md](CLAUDE.md). Mise en production :
 [DEPLOIEMENT.md](DEPLOIEMENT.md). Planification : [CRON.md](CRON.md).

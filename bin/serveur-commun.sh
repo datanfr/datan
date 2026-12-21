@@ -52,7 +52,7 @@ trouver_php() {
     fi
   done
   echec "Aucun PHP ≥ 8.4 trouvé (php du PATH : $(php -r 'echo PHP_VERSION;' 2>/dev/null || echo 'absent')).
-   Symfony 8.1 l'exige. Si cPanel propose PHP 8.4, le binaire est en général
+   Symfony 8.2 l'exige. Si cPanel propose PHP 8.4, le binaire est en général
    /opt/alt/php84/usr/bin/php : le désigner par la variable GitHub PHP_BIN."
 }
 

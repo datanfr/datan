@@ -13,6 +13,11 @@
 #
 # Aucune page publique ne portant de formulaire, ce choix n'ouvre pas de
 # session aux visiteurs anonymes et ne coûte donc rien au cache.
+#
+# La recette de symfony/security-csrf 8.2 ajoute config/packages/csrf_protection.yaml,
+# qui passe la connexion et la déconnexion en jetons sans état : il a été retiré
+# pour garder les jetons de session. symfony.lock garde la recette notée pour que
+# Flex ne le recrée pas, mais `composer recipes:install --force` le remettrait.
 framework:
     form:
         csrf_protection:
