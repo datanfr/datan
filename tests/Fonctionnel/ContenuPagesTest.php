@@ -2,6 +2,7 @@
 
 namespace App\Tests\Fonctionnel;
 
+use Doctrine\DBAL\Connection;
 use Symfony\Component\DomCrawler\Crawler;
 
 /**
@@ -55,6 +56,33 @@ final class ContenuPagesTest extends PageTestCase
 
         $membres = self::page('/groupes/legislature-17/lfi-nfp/membres');
         self::assertStringContainsString('Hadrien Clouet', self::texte($membres));
+    }
+
+    public function testRoleEnCommission(): void
+    {
+        // Deux fonctions ouvertes aux affaires sociales, « Membre » et
+        // « Vice-Président » : la plus élevée l'emporte, dans un ordre des
+        // lignes comme dans l'autre. Sans critère, chaque moteur prenait la sienne.
+        $fiche = '/deputes/haute-garonne-31/depute_hadrien-clouet';
+        $phrase = 'Hadrien Clouet est vice-président de la Commission des affaires sociales.';
+        self::assertStringContainsString($phrase, self::texte(self::page($fiche)));
+
+        // Les deux qualités échangent leur ligne, dans la transaction que DAMA annule.
+        self::getContainer()->get(Connection::class)->executeStatement(
+            "UPDATE fonction_commission fc JOIN depute d ON d.id = fc.depute_id
+             SET fc.code_qualite = IF(fc.code_qualite = 'Membre', 'Vice-Président', 'Membre')
+             WHERE d.slug = 'hadrien-clouet' AND fc.date_fin IS NULL
+               AND fc.code_qualite IN ('Membre', 'Vice-Président')",
+        );
+        self::assertStringContainsString($phrase, self::texte(self::page($fiche)));
+    }
+
+    public function testPagePartis(): void
+    {
+        // 129 députés portent le rattachement au RN, dont 119 en exercice : seuls
+        // ceux-ci comptent. MySQL 8.4 comptait les 129 sous l'ancienne requête,
+        // que MariaDB comptait juste : ce test ne protège que sur MySQL.
+        self::assertStringContainsString('Actuellement, 119 députés sont rattachés financièrement', self::texte(self::page('/partis-politiques/rn')));
     }
 
     public function testPageVote(): void
