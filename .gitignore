@@ -47,3 +47,9 @@
 ###> outillage Node (CSS critique) ###
 /node_modules/
 ###< outillage Node (CSS critique) ###
+
+###> symfony 8.2 ###
+# Régénéré en dev à chaque compilation du conteneur, comme config/reference.php,
+# et lu seulement par les éditeurs pour compléter les YAML : rien ne le lit en CI ni en prod.
+/config/schema.json
+###< symfony 8.2 ###
