@@ -4,6 +4,7 @@ namespace App\Tests\Ia\Amendement;
 
 use App\Ia\Amendement\LecteurReponse;
 use App\Ia\Amendement\ReponseInvalide;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class LecteurReponseTest extends TestCase
@@ -40,7 +41,7 @@ final class LecteurReponseTest extends TestCase
         self::assertSame('xCet amendement vise à tout.', $champs['resume']);
     }
 
-    /** @dataProvider inutilisables */
+    #[DataProvider('inutilisables')]
     public function testReponsesInutilisables(?string $texte, string $arret, string $motif): void
     {
         $this->expectException(ReponseInvalide::class);

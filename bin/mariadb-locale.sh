@@ -2,7 +2,7 @@
 # ---------------------------------------------------------------------------
 # MariaDB 11.4.13 de développement, installée dans le dossier personnel.
 #
-#   bin/mariadb-locale.sh installer    télécharge, initialise, crée la base
+#   bin/mariadb-locale.sh installer    télécharge, initialise, crée la base et celle des tests
 #   bin/mariadb-locale.sh demarrer | arreter | redemarrer | etat
 #   bin/mariadb-locale.sh console [args]   client `mariadb`, compte datan
 #   bin/mariadb-locale.sh admin [args]     client `mariadb`, tous les droits
@@ -225,6 +225,9 @@ CREATE USER IF NOT EXISTS '$UTILISATEUR'@'localhost' IDENTIFIED BY '$MOT_DE_PASS
 CREATE USER IF NOT EXISTS '$UTILISATEUR'@'127.0.0.1' IDENTIFIED BY '$MOT_DE_PASSE';
 GRANT ALL PRIVILEGES ON $BASE.* TO '$UTILISATEUR'@'localhost';
 GRANT ALL PRIVILEGES ON $BASE.* TO '$UTILISATEUR'@'127.0.0.1';
+CREATE DATABASE IF NOT EXISTS ${BASE}_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON ${BASE}_test.* TO '$UTILISATEUR'@'localhost';
+GRANT ALL PRIVILEGES ON ${BASE}_test.* TO '$UTILISATEUR'@'127.0.0.1';
 SQL
 }
 

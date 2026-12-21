@@ -65,13 +65,15 @@
 
     {# Commission parlementaire. Le rôle (`code_qualite`) est masculin en base ;
        on l'accorde pour une femme sur les fonctions du bureau (Président,
-       Vice-Président), les autres (Membre, Secrétaire) étant épicènes. #}
-    {% if commission %}
+       Vice-Président), les autres (Membre, Secrétaire) étant épicènes. La page
+       d'une législature passée ne la transmet pas : la commission est celle
+       d'aujourd'hui, et n'a rien à faire sur l'historique. #}
+    {% if commission is defined and commission %}
       {% set role_accorde = (e and commission.role in ['Président', 'Vice-Président']) ? commission.role ~ 'e' : commission.role %}
       <p>{{ nom_complet }} est {{ role_accorde|lower }} de la {{ commission.libelle }}.</p>
     {% endif %}
 
-    {% if depute.parti_libelle %}
+    {% if depute.parti_libelle|default(null) %}
       <p>
         {{ nom_complet }} est rattaché{{ e }} financièrement au parti politique
         <a href="{{ path('parti_individual', {abrev: depute.parti_abrev|lower}) }}">{{ depute.parti_libelle }} ({{ depute.parti_abrev }})</a>.
@@ -112,7 +114,7 @@
     {# Le rattachement financier au passé (`_bio.php:98-101`) : le legacy sert
        ce paragraphe aux deux états, seule la conjugaison change. Il manquait à
        la branche « ancien », qui perdait donc les 26 fiches concernées. #}
-    {% if depute.parti_libelle and not page_historique %}
+    {% if not page_historique and depute.parti_libelle %}
       <p>
         Quand {{ pronom }} était {{ mot_depute }}, {{ nom_complet }} était rattaché{{ e }} financièrement au parti politique
         <a href="{{ path('parti_individual', {abrev: depute.parti_abrev|lower}) }}">{{ depute.parti_libelle }} ({{ depute.parti_abrev }})</a>.
@@ -142,7 +144,7 @@
      null, que la vue garde. Vérifié sur le site vivant (fiche Bregeon,
      30/07/2026). L'omettre est donc la parité — ne pas la « rebrancher » au
      motif que ProfilSocial porte la donnée. #}
-  {% if depute.profession and depute.profession|lower not in no_job and not page_historique %}
+  {% if not page_historique and depute.profession and depute.profession|lower not in no_job %}
     {# « métier » : le legacy écrit « metier », coquille corrigée. #}
     <p>
       Avant de devenir {{ mot_depute }}, {{ nom_complet }} exerçait le métier <b>{{ depute.profession|lower }}</b>.
