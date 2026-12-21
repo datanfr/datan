@@ -50,7 +50,7 @@
         "symfonycasts/sass-bundle": "^0.10.0",
         "twbs/bootstrap": "4.6.2",
         "twig/extra-bundle": "^2.12|^3.29",
-        "twig/twig": "^2.12|^3.31.1"
+        "twig/twig": "^2.12|^3.32.1"
     },
     "config": {
         "allow-plugins": {
