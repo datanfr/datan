@@ -1213,6 +1213,11 @@ class DeputeController extends AbstractController
      * même commission. Le libellé complet (« Commission des affaires étrangères »)
      * et la qualité (« Membre », « Président »…) viennent de la jointure.
      *
+     * Un député garde sa ligne « Membre » quand il entre au bureau : 72 députés
+     * ont ainsi deux fonctions ouvertes dans la même commission. Le rôle le plus
+     * élevé l'emporte, dans l'ordre du bureau ; sans ce critère, chaque moteur
+     * prenait la ligne de son choix (« membre » ou « vice-président »).
+     *
      * @return array{libelle: string, role: string}|null
      */
     private function commission(int $deputeId, ?string $abrege): ?array
@@ -1227,7 +1232,7 @@ class DeputeController extends AbstractController
              JOIN commission c ON c.id = fc.commission_id
              WHERE fc.depute_id = :depute AND fc.date_fin IS NULL
                AND fc.code_qualite IS NOT NULL AND c.libelle_abrege = :abrege
-             ORDER BY fc.legislature DESC
+             ORDER BY fc.legislature DESC, ' . CommissionController::ORDRE_BUREAU . ', fc.id
              LIMIT 1',
             ['depute' => $deputeId, 'abrege' => $abrege],
         );

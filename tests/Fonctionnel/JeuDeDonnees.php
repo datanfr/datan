@@ -11,9 +11,9 @@ namespace App\Tests\Fonctionnel;
  * migrations, rangée dans la base elle-même, évite de le refaire tant que ni
  * l'un ni les autres n'ont changé.
  *
- * Les tests ne font que lire : DAMA enveloppe tout de même chacun dans une
- * transaction annulée, pour qu'un test qui écrirait un jour ne salisse pas les
- * suivants.
+ * Les tests lisent, sauf ContenuPagesTest::testRoleEnCommission qui échange
+ * deux lignes : DAMA enveloppe chacun dans une transaction annulée, pour qu'un
+ * test qui écrit ne salisse pas les suivants.
  */
 final class JeuDeDonnees
 {

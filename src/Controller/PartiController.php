@@ -158,17 +158,22 @@ class PartiController extends AbstractController
      * Trois députés traînent ainsi un rattachement à Ensemble, dissous en
      * décembre 2025 ; c'est `date_fin` qui les écarte des cartes, pas l'effectif.
      *
+     * L'effectif se compte dans une sous-requête et non par `LEFT JOIN depute …
+     * AND EXISTS (…)` : sous cette forme, MySQL 8.4 matérialise l'`EXISTS` sans
+     * ses conditions et compte tous les députés qui portent le rattachement,
+     * ceux qui ne siègent plus compris : 131 au RN au lieu de 120 sur les
+     * données de décembre 2026.
+     *
      * @return list<array<string, mixed>>
      */
     private function tousLesPartis(): array
     {
         return $this->connection->fetchAllAssociative(
             'SELECT p.id, p.uid, p.libelle, p.libelle_abrev, p.date_fin,
-                    COUNT(d.id) AS effectif,
+                    (SELECT COUNT(*) FROM depute d
+                     WHERE d.parti_id = p.id AND ' . self::EN_EXERCICE . ') AS effectif,
                     ' . CouleurParti::SQL . ' AS couleur
              FROM parti p
-             LEFT JOIN depute d ON d.parti_id = p.id AND ' . self::EN_EXERCICE . '
-             GROUP BY p.id
              ORDER BY p.libelle',
             ['legislature' => Legislature::COURANTE],
         );

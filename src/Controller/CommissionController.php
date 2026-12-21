@@ -54,8 +54,8 @@ class CommissionController extends AbstractController
                                            AND m.legislature = :legislature
                                            AND m.date_fin IS NULL)';
 
-    /** Ordre protocolaire du bureau. */
-    private const ORDRE_BUREAU = "CASE fc.code_qualite
+    /** Ordre protocolaire du bureau, repris pour le rôle d'un député dans sa commission (DeputeController::commission()). */
+    public const ORDRE_BUREAU = "CASE fc.code_qualite
                                       WHEN 'Président' THEN 1
                                       WHEN 'Rapporteur général' THEN 2
                                       WHEN 'Vice-Président' THEN 3
@@ -122,12 +122,15 @@ class CommissionController extends AbstractController
         $presidents = $this->presidents();
 
         $commissions = $this->connection->fetchAllAssociative(
-            'SELECT c.id, c.libelle, c.libelle_abrege, c.slug, COUNT(d.id) AS effectif
+            // L'effectif se compte dans une sous-requête, comme celui des partis
+            // (PartiController::tousLesPartis()) : un `EXISTS` dans la condition
+            // d'un `LEFT JOIN` peut perdre ses conditions sous MySQL 8.4.
+            'SELECT c.id, c.libelle, c.libelle_abrege, c.slug,
+                    (SELECT COUNT(*) FROM (' . self::COMMISSION_DOMINANTE . ') dominante
+                     JOIN depute d ON d.id = dominante.depute_id
+                     WHERE dominante.commission_id = c.id AND ' . self::EN_EXERCICE . ') AS effectif
              FROM commission c
-             LEFT JOIN (' . self::COMMISSION_DOMINANTE . ') dominante ON dominante.commission_id = c.id
-             LEFT JOIN depute d ON d.id = dominante.depute_id AND ' . self::EN_EXERCICE . '
              WHERE c.date_fin IS NULL
-             GROUP BY c.id
              ORDER BY c.libelle_abrege',
             ['legislature' => Legislature::COURANTE],
         );
