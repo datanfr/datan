@@ -121,7 +121,7 @@ class ParrainageController extends AbstractController
              WHERE annee = :annee
              GROUP BY candidat
              HAVING n > :seuil
-             ORDER BY n DESC',
+             ORDER BY n DESC, candidat',
             ['annee' => self::ANNEE, 'seuil' => self::SEUIL_SELECTION],
         );
     }
@@ -140,7 +140,7 @@ class ParrainageController extends AbstractController
              FROM parrainage
              WHERE annee = :annee AND mandat IN (:mandats)
              GROUP BY candidat
-             ORDER BY parrainages DESC',
+             ORDER BY parrainages DESC, candidat',
             ['annee' => self::ANNEE, 'mandats' => self::MANDATS_DEPUTE],
             ['mandats' => \Doctrine\DBAL\ArrayParameterType::STRING],
         );

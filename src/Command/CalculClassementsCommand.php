@@ -667,7 +667,7 @@ class CalculClassementsCommand extends Command
     private function ageDeputes(int $legislature): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT d.id, ps.date_naissance
+            'SELECT d.id, ps.date_naissance, CONCAT(d.lastname, " ", d.firstname) AS nom
              FROM depute d
              JOIN groupe g ON g.id = d.groupe_id
              JOIN profil_social ps ON ps.depute_id = d.id
@@ -686,8 +686,8 @@ class CalculClassementsCommand extends Command
                 'score' => (float) $naissance->diff($this->aujourdhui)->y,
                 'numerateur' => null,
                 'denominateur' => null,
-                // À âge égal, l'aîné passe devant : le tri secondaire est la date de naissance.
-                'tri' => [$naissance->format('Y-m-d')],
+                // À âge égal, l'aîné passe devant ; nés le même jour, le nom départage.
+                'tri' => [$naissance->format('Y-m-d'), $ligne['nom']],
             ];
         }
 

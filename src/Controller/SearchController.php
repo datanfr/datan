@@ -204,7 +204,7 @@ class SearchController extends AbstractController
                     CONCAT('groupes/legislature-', g.legislature, '/', " . AdresseGroupe::SQL . ") AS url
              FROM groupe g
              WHERE g.legislature >= " . $premiere . " AND (g.libelle LIKE ? OR g.libelle_abrev LIKE ?)
-             ORDER BY g.date_debut DESC" . $limite,
+             ORDER BY g.date_debut DESC, g.libelle, g.id" . $limite,
             [$contient, $prefixeBrut],
         ));
 
@@ -221,7 +221,7 @@ class SearchController extends AbstractController
              FROM commune c
              JOIN departement dep ON dep.id = c.departement_id
              WHERE REPLACE(c.nom, '-', ' ') LIKE ?
-             ORDER BY LENGTH(c.nom) - LENGTH(?), c.population DESC" . $limite,
+             ORDER BY LENGTH(c.nom) - LENGTH(?), c.population DESC, dep.code, c.id" . $limite,
             [$prefixeEspaces, $terme],
         ));
 
@@ -254,7 +254,7 @@ class SearchController extends AbstractController
              FROM decryptage dcr
              JOIN scrutin s ON s.id = dcr.scrutin_id
              WHERE dcr.state = 'published' AND (dcr.title LIKE ? OR dcr.description LIKE ?)
-             ORDER BY s.date_scrutin DESC" . $limite,
+             ORDER BY s.date_scrutin DESC, dcr.vote_numero DESC" . $limite,
             [$contient, $contient],
         ));
 
@@ -271,7 +271,7 @@ class SearchController extends AbstractController
              FROM article a
              JOIN categorie_article c ON c.id = a.categorie_id
              WHERE a.etat = 'published' AND (a.titre LIKE ? OR a.corps LIKE ?)
-             ORDER BY a.cree_le DESC" . $limite,
+             ORDER BY a.cree_le DESC, a.id DESC" . $limite,
             [$contient, $contient],
         ));
 

@@ -852,8 +852,9 @@ class DeputeController extends AbstractController
      *   du legacy (`get_other_deputes` else : `dateFin IS NOT NULL AND legislature = 15`).
      *
      * Le tri reproduit celui de l'origine : les noms à partir de l'initiale du
-     * député d'abord (`nameLast < LEFT(nom, 1)`), puis alphabétique. On n'affiche
-     * que les députés à fiche (`dpt_slug IS NOT NULL`), pour ne jamais lier un 404.
+     * député d'abord (`nameLast < LEFT(nom, 1)`), puis alphabétique ; le prénom
+     * départage deux homonymes à la quinzième place. On n'affiche que les députés
+     * à fiche (`dpt_slug IS NOT NULL`), pour ne jamais lier un 404.
      *
      * @param array<string, mixed>            $depute
      * @param list<array<string, mixed>>      $mandats
@@ -867,7 +868,7 @@ class DeputeController extends AbstractController
         $legislatureFiche = $mandats !== [] ? (int) $mandats[0]['legislature'] : Legislature::COURANTE;
 
         $colonnes = 'd.firstname, d.lastname, d.slug, d.dpt_slug';
-        $tri = 'ORDER BY d.lastname < LEFT(:nom, 1), d.lastname LIMIT 15';
+        $tri = 'ORDER BY d.lastname < LEFT(:nom, 1), d.lastname, d.firstname LIMIT 15';
 
         if ($legislatureFiche === Legislature::COURANTE && $actif) {
             $contexte = 'groupe';

@@ -47,7 +47,7 @@ class ResultatElectoralRepository extends ServiceEntityRepository
                     inscrits, abstentions, votants, blancs, nuls, exprimes
              FROM resultat_legislative
              WHERE code_insee = ?
-             ORDER BY annee DESC, tour ASC, circonscription ASC, voix DESC',
+             ORDER BY annee DESC, tour ASC, circonscription ASC, voix DESC, candidat',
             [$insee],
         );
 
@@ -106,7 +106,7 @@ class ResultatElectoralRepository extends ServiceEntityRepository
             'SELECT annee, candidat, voix, part, votants, abstention_part
              FROM resultat_presidentielle
              WHERE code_insee = ?
-             ORDER BY annee DESC, part DESC',
+             ORDER BY annee DESC, part DESC, candidat',
             [$insee],
         ) as $ligne) {
             $resultats[(int) $ligne['annee']][] = [
@@ -139,7 +139,7 @@ class ResultatElectoralRepository extends ServiceEntityRepository
              FROM resultat_europeenne r
              LEFT JOIN liste_europeenne l ON l.annee = r.annee AND l.numero = r.numero_liste
              WHERE r.code_insee = ?
-             ORDER BY r.annee DESC, r.part DESC',
+             ORDER BY r.annee DESC, r.part DESC, r.numero_liste',
             [$insee],
         ) as $ligne) {
             $resultats[(int) $ligne['annee']][] = [

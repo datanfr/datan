@@ -197,7 +197,7 @@ class HomeController extends AbstractController
              JOIN groupe g ON g.id = d.groupe_id
              WHERE e.slug = :slug AND c.visible = 1 AND c.candidat = 1 AND ' . $actif . '
              GROUP BY g.id
-             ORDER BY pct DESC',
+             ORDER BY pct DESC, g.libelle',
             ['slug' => self::MUNICIPALES, 'legislature' => Legislature::COURANTE],
         );
 
@@ -282,7 +282,7 @@ class HomeController extends AbstractController
              FROM article a
              JOIN categorie_article c ON c.id = a.categorie_id
              WHERE a.etat = 'published'
-             ORDER BY a.cree_le DESC
+             ORDER BY a.cree_le DESC, a.id DESC
              LIMIT 3",
         );
 
@@ -347,7 +347,7 @@ class HomeController extends AbstractController
              LEFT JOIN vote v ON v.depute_id = e.depute_id AND v.scrutin_id = e.scrutin_id
                               AND v.vote_type = :officiel
              WHERE e.publiee = 1
-             ORDER BY e.modified_at DESC, e.created_at DESC
+             ORDER BY e.modified_at DESC, e.created_at DESC, e.id DESC
              LIMIT 3',
             ['published' => 'published', 'officiel' => 'decompteNominatif'],
         );
