@@ -210,7 +210,9 @@ php bin/console asset-map:compile    # tout assets/ → public/build/, minifié
 ```
 
 La minification (CSS et JS) est faite au moment d'`asset-map:compile` par
-`sensiolabs/minify-bundle`, qui télécharge son binaire dans `var/minify/`. Elle
+`sensiolabs/minify-bundle`, avec le binaire de `var/minify/` : la CI et le
+déploiement l'y posent après avoir vérifié son empreinte
+(`.github/scripts/installer-minify.sh`), ailleurs le bundle le télécharge. Elle
 est coupée en dev.
 
 **Ne pas lancer `asset-map:compile` en local**, ou bien supprimer `public/build/`
