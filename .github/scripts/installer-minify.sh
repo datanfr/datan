@@ -17,7 +17,10 @@ set -euo pipefail
 EMPREINTE=936873fe59e57e190706ad0e675190c246d53df0bb2e97de1a663347eec47764
 
 cd "$(dirname "$0")/../.."
-version=$(grep -oE "version: '[^']+'" config/packages/sensiolabs_minify.yaml | cut -d"'" -f2)
+version=$(grep -oE "version: '[^']+'" config/packages/sensiolabs_minify.yaml | cut -d"'" -f2) || {
+  echo "::error::Version de minify illisible dans config/packages/sensiolabs_minify.yaml : attendu version: 'vX.Y.Z', entre apostrophes." >&2
+  exit 1
+}
 archive=$(mktemp)
 trap 'rm -f "$archive"' EXIT
 
