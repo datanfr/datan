@@ -114,7 +114,7 @@ class LettreVotes
                 'SELECT g.libelle_abrev, g.libelle
                  FROM vote_groupe vg JOIN groupe g ON g.id = vg.groupe_id
                  WHERE vg.scrutin_id = :scrutin AND vg.position_majoritaire = \'pour\'
-                 ORDER BY vg.nombre_membres_groupe DESC',
+                 ORDER BY vg.nombre_membres_groupe DESC, g.libelle',
                 ['scrutin' => $vote['scrutin_id']],
             );
         }
@@ -243,7 +243,7 @@ class LettreVotes
                    GROUP BY m.depute_id, s.id) t
              GROUP BY t.depute_id
              HAVING votes >= :minVotes AND COUNT(*) > SUM(t.retire)
-             ORDER BY score DESC, votes DESC
+             ORDER BY score DESC, votes DESC, t.depute_id
              LIMIT 1',
             $bornes + ['minVotes' => self::MIN_VOTES_DEPUTE],
         );

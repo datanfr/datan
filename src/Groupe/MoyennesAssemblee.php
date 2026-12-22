@@ -144,7 +144,7 @@ final class MoyennesAssemblee
              LEFT JOIN fonction_groupe fg ON fg.groupe_id = g.id AND fg.nomin_principale = 1 AND fg.date_fin IS NULL
              WHERE g.legislature = :legislature AND g.libelle_abrev <> :ni AND g.date_fin IS NULL
              GROUP BY g.id
-             ORDER BY effectif DESC',
+             ORDER BY effectif DESC, g.libelle',
             ['legislature' => $legislature, 'ni' => self::NON_INSCRITS],
         );
 

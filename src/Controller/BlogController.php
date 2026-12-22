@@ -138,7 +138,7 @@ class BlogController extends AbstractController
              FROM article a
              JOIN categorie_article c ON c.id = a.categorie_id
              WHERE a.etat = 'published'" . ($rubrique !== null ? ' AND c.slug = :rubrique' : '') . '
-             ORDER BY a.cree_le DESC',
+             ORDER BY a.cree_le DESC, a.id DESC',
             $rubrique !== null ? ['rubrique' => $rubrique] : [],
         );
 

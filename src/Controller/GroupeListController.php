@@ -122,7 +122,7 @@ class GroupeListController extends AbstractController
 
         // Une législature achevée n'a plus d'effectif à afficher : ses groupes
         // sont alors rangés par libellé, comme dans l'application d'origine.
-        $tri = $population === PopulationGroupes::Tous ? 'g.libelle' : 'effectif DESC, g.libelle';
+        $tri = $population === PopulationGroupes::Tous ? 'g.libelle, g.date_debut, g.id' : 'effectif DESC, g.libelle, g.date_debut, g.id';
 
         return $this->connection->fetchAllAssociative(
             'SELECT g.id, g.libelle, g.libelle_abrev, g.legislature,

@@ -337,7 +337,7 @@ class GroupeController extends AbstractController
              LEFT JOIN categorie c ON c.id = d.categorie_id
              LEFT JOIN lecture l ON l.id = d.lecture_id
              WHERE d.state = :published
-             ORDER BY s.date_scrutin DESC',
+             ORDER BY s.date_scrutin DESC, d.vote_numero DESC',
             ['groupe' => (int) $groupe['id'], 'published' => 'published'],
         );
 
@@ -831,7 +831,7 @@ class GroupeController extends AbstractController
              ) camps
              WHERE camps.nous = 1
              GROUP BY camps.coalition
-             ORDER BY votes DESC
+             ORDER BY votes DESC, camps.coalition
              LIMIT 24",
             ['groupe' => $groupeId, 'legislature' => $legislature, 'non_inscrits' => self::NON_INSCRITS],
         );
@@ -936,7 +936,7 @@ class GroupeController extends AbstractController
              JOIN groupe g ON g.id = autre.groupe_id
              WHERE nous.groupe_id = :groupe
              GROUP BY g.id
-             ORDER BY score DESC, votes DESC",
+             ORDER BY score DESC, votes DESC, g.libelle, g.id",
             ['groupe' => $groupeId],
         );
     }
@@ -1183,7 +1183,7 @@ class GroupeController extends AbstractController
              WHERE g.legislature = :legislature AND g.libelle_abrev <> :ni'
                 . ($courante ? ' AND g.date_fin IS NULL' : '') . '
              GROUP BY g.id
-             ORDER BY ' . ($courante ? 'effectif DESC, ' : '') . 'g.libelle',
+             ORDER BY ' . ($courante ? 'effectif DESC, ' : '') . 'g.libelle, g.date_debut, g.id',
             ['legislature' => $legislature, 'ni' => self::NON_INSCRITS],
         );
     }
@@ -1275,7 +1275,7 @@ class GroupeController extends AbstractController
              LEFT JOIN categorie c ON c.id = dcr.categorie_id
              LEFT JOIN lecture l ON l.id = dcr.lecture_id
              WHERE dcr.state = :published
-             ORDER BY s.date_scrutin DESC
+             ORDER BY s.date_scrutin DESC, dcr.vote_numero DESC
              LIMIT 6',
             ['groupe' => $groupeId, 'published' => 'published'],
         );

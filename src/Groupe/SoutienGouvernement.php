@@ -122,7 +122,7 @@ class SoutienGouvernement
         }
 
         $groupes = array_values($parUid);
-        usort($groupes, static fn (array $a, array $b) => [$b['soutiens'], $b['effectif']] <=> [$a['soutiens'], $a['effectif']]);
+        usort($groupes, static fn (array $a, array $b) => [$b['soutiens'], $b['effectif'], $a['libelle']] <=> [$a['soutiens'], $a['effectif'], $b['libelle']]);
 
         return $groupes;
     }

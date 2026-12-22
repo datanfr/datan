@@ -77,6 +77,50 @@ final class ContenuPagesTest extends PageTestCase
         self::assertStringContainsString($phrase, self::texte(self::page($fiche)));
     }
 
+    public function testAutresDeputesHomonymes(): void
+    {
+        // Tous les autres membres du groupe portent le même nom, dans la
+        // transaction que DAMA annule : le prénom doit choisir les quinze affichés.
+        $connexion = self::getContainer()->get(Connection::class);
+        $connexion->executeStatement("UPDATE depute SET lastname = 'Martin' WHERE slug <> 'hadrien-clouet'");
+
+        $liens = self::page('/deputes/haute-garonne-31/depute_hadrien-clouet')
+            ->filter('.bloc-others .row.mb-5 a.membre')
+            ->each(static fn (Crawler $lien) => trim($lien->text()));
+        $prenoms = $connexion->fetchFirstColumn(
+            "SELECT CONCAT(d.firstname, ' Martin') FROM depute d
+             JOIN depute clouet ON clouet.groupe_id = d.groupe_id AND clouet.slug = 'hadrien-clouet'
+             WHERE d.id <> clouet.id AND d.dpt_slug IS NOT NULL
+             ORDER BY d.firstname LIMIT 15",
+        );
+
+        self::assertCount(15, $liens);
+        self::assertSame($prenoms, $liens);
+    }
+
+    public function testGroupesDeMemeEffectif(): void
+    {
+        // GDR et UDR comptent dix-sept membres chacun au scrutin 8280 ; ici tous
+        // les groupes sont à égalité, et le nom doit donner l'ordre.
+        $connexion = self::getContainer()->get(Connection::class);
+        $connexion->executeStatement(
+            'UPDATE vote_groupe vg JOIN scrutin s ON s.id = vg.scrutin_id
+             SET vg.nombre_membres_groupe = 50 WHERE s.numero = 8280 AND s.legislature = 17',
+        );
+
+        $adresses = self::page('/votes/legislature-17/vote_8280')
+            ->filter('td a[href*="/groupes/legislature-17/"]')
+            ->each(static fn (Crawler $lien) => basename((string) $lien->attr('href')));
+        $attendu = $connexion->fetchFirstColumn(
+            'SELECT LOWER(g.libelle_abrev) FROM vote_groupe vg
+             JOIN groupe g ON g.id = vg.groupe_id JOIN scrutin s ON s.id = vg.scrutin_id
+             WHERE s.numero = 8280 AND s.legislature = 17 ORDER BY g.libelle',
+        );
+
+        self::assertNotEmpty($adresses);
+        self::assertSame(array_values(array_intersect($attendu, $adresses)), array_values(array_unique($adresses)));
+    }
+
     public function testPagePartis(): void
     {
         // 129 députés portent le rattachement au RN, dont 119 en exercice : seuls

@@ -120,7 +120,7 @@ class ComportementDepute
              LEFT JOIN lecture l ON l.id = dcr.lecture_id
              LEFT JOIN explication e ON e.scrutin_id = s.id AND e.depute_id = :depute AND e.publiee = 1
              WHERE dcr.state = :published AND v.position IN (\'pour\', \'contre\', \'abstention\')
-             ORDER BY s.date_scrutin DESC'
+             ORDER BY s.date_scrutin DESC, dcr.vote_numero DESC'
              . ($limite !== null ? ' LIMIT ' . $limite : ''),
             ['depute' => $deputeId, 'type' => self::OFFICIAL, 'published' => 'published'],
         );
@@ -142,7 +142,7 @@ class ComportementDepute
              JOIN vote v ON v.scrutin_id = s.id AND v.depute_id = :depute AND v.vote_type = :type
              LEFT JOIN categorie c ON c.id = dcr.categorie_id
              WHERE dcr.state = :published AND v.position IN (\'pour\', \'contre\')
-             ORDER BY v.scrutin_date DESC
+             ORDER BY v.scrutin_date DESC, dcr.vote_numero DESC
              LIMIT 6',
             ['depute' => $deputeId, 'type' => self::OFFICIAL, 'published' => 'published'],
         );
@@ -521,7 +521,7 @@ class ComportementDepute
              FROM accord_groupe a
              JOIN groupe g ON g.id = a.groupe_id
              WHERE a.depute_id = :depute AND a.legislature = :legislature
-             ORDER BY a.accord DESC, g.libelle_abrev",
+             ORDER BY a.accord DESC, g.libelle_abrev, g.date_debut",
             ['depute' => $deputeId, 'legislature' => $legislature],
         );
 

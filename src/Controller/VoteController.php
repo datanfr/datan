@@ -403,7 +403,7 @@ class VoteController extends AbstractController
                AND da.role = :role
                AND da.type <> :organe
                AND EXISTS (SELECT 1 FROM mandat m WHERE m.depute_id = d.id AND m.legislature = :legislature)
-             ORDER BY d.lastname',
+             ORDER BY d.lastname, d.firstname',
             [
                 'dossier' => $dossier,
                 'role' => $role,
@@ -555,7 +555,7 @@ class VoteController extends AbstractController
         // n'a AUCUN ORDER BY, et l'ordre affiché est l'ordre physique des
         // lignes de sa table organes (vérifié sur le vote 997 : SOC, GDR,
         // LIOT, DEM, ECOS, EPR, DR…). Un accident de stockage n'est pas un
-        // choix à reproduire : on trie par effectif décroissant, déterministe.
+        // choix à reproduire : on trie par effectif décroissant, puis par nom.
         $rows = $this->connection->fetchAllAssociative(
             'SELECT g.id AS groupe_id, g.libelle, g.libelle_abrev, g.legislature, g.couleur,
                     vg.nombre_membres_groupe AS effectif,
@@ -567,7 +567,7 @@ class VoteController extends AbstractController
              FROM vote_groupe vg
              JOIN groupe g ON g.id = vg.groupe_id
              WHERE vg.scrutin_id = :scrutin
-             ORDER BY vg.nombre_membres_groupe DESC',
+             ORDER BY vg.nombre_membres_groupe DESC, g.libelle',
             ['scrutin' => $scrutinId],
         );
 
@@ -693,7 +693,7 @@ class VoteController extends AbstractController
              LEFT JOIN groupe g ON g.id = d.groupe_id
              LEFT JOIN vote v ON v.depute_id = e.depute_id AND v.scrutin_id = e.scrutin_id AND v.vote_type = :type
              WHERE e.scrutin_id = :scrutin AND e.publiee = 1
-             ORDER BY e.modified_at DESC',
+             ORDER BY e.modified_at DESC, e.created_at DESC, e.id DESC',
             ['scrutin' => $scrutinId, 'type' => self::OFFICIAL],
         );
     }

@@ -263,7 +263,7 @@ class CommuneController extends AbstractController
              JOIN commune v ON v.id = a.adjacente_id
              JOIN departement d ON d.id = v.departement_id
              WHERE a.commune_id = :commune
-             ORDER BY v.population DESC
+             ORDER BY v.population DESC, v.nom, v.id
              LIMIT ' . self::VOISINES,
             ['commune' => $commune],
         );

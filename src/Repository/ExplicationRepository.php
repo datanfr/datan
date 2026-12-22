@@ -75,7 +75,7 @@ class ExplicationRepository extends ServiceEntityRepository
                AND d.legislature >= :legislature_minimale
                AND v.position IN (:positions)
                AND e.id IS NULL
-             ORDER BY s.date_scrutin DESC',
+             ORDER BY s.date_scrutin DESC, d.vote_numero DESC',
             [
                 'depute' => $deputeId,
                 'publie' => 'published',

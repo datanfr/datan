@@ -115,7 +115,7 @@ class ResultatCirconscriptionRepository extends ServiceEntityRepository
                  FROM partielle_legislative
                  WHERE code_departement = :dpt AND circonscription = :circo AND tour = :tour
                    AND elu = 0 AND date_scrutin = :date
-                 ORDER BY voix DESC',
+                 ORDER BY voix DESC, candidat',
                 ['dpt' => $codeDepartement, 'circo' => $circonscription, 'tour' => $tour, 'date' => $partielle['date_scrutin']],
             );
 
@@ -156,7 +156,7 @@ class ResultatCirconscriptionRepository extends ServiceEntityRepository
              FROM resultat_circonscription
              WHERE code_departement = :dpt AND circonscription = :circo
                AND annee = :annee AND tour = :tour AND elu = 0
-             ORDER BY voix DESC',
+             ORDER BY voix DESC, candidat',
             ['dpt' => $codeDepartement, 'circo' => $circonscription, 'annee' => $annee, 'tour' => $tour],
         );
 
