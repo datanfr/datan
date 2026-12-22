@@ -12,6 +12,7 @@ sensiolabs_minify:
         # compilation de production se fait sur le runner de déploiement, en
         # APP_ENV=prod, et c'est là qu'il faut le binaire.
         download_binary: true
+        # À changer avec EMPREINTE dans .github/scripts/installer-minify.sh.
         version: 'v2.24.25'
 
 # En développement, le code servi reste lisible — et les lignes des erreurs

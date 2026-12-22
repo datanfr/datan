@@ -100,6 +100,11 @@ jobs:
       - name: Feuille de style
         run: php bin/console sass:build --no-ansi
 
+      # Les pages minifient leurs assets à la volée : posé ici, l'outil n'est
+      # plus demandé à l'API GitHub, dont le quota faisait tomber les tests.
+      - name: Outil de minification
+        run: bash .github/scripts/installer-minify.sh
+
       # APP_ENV=test est imposé par phpunit.xml.dist, par-dessus l'APP_ENV=prod
       # du job ; la base reçoit le suffixe « _test » (config/packages/doctrine.yaml).
       - name: PHPUnit
