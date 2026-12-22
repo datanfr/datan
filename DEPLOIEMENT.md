@@ -363,7 +363,9 @@ contrôle *Qualité* passe d'abord : rien ne part sur le serveur sans lui.
    Un échec avant la bascule efface la version ratée ; le site continue de
    servir la précédente.
 5. **Contrôle final** : la page d'accueil répond 200, et porte
-   `X-Robots-Tag: noindex` tant que l'hôte n'est pas `datan.fr`.
+   `X-Robots-Tag: noindex` tant que l'hôte n'est pas `datan.fr`. Un 503 laisse
+   au site une minute pour revenir, et la durée de la coupure est affichée
+   (`.github/scripts/verifier-site.sh`).
 
 ```
 ~/symfony.datan.fr/
