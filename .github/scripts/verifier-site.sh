@@ -8,8 +8,8 @@
 # le site peut répondre 503 en attendant leur relance : deux fois sur seize
 # déploiements, les deux le 22/12/2026, cinq secondes après l'arrêt. Cause non
 # établie, faute d'accès aux journaux de LiteSpeed. On attend donc le retour du
-# site sans cacher la coupure : sa durée et l'origine du 503 sont affichées. Tout
-# autre code échoue aussitôt, comme un 503 qui dure.
+# site sans cacher la coupure : sa durée minimale et l'origine du 503 sont
+# affichées. Tout autre code échoue aussitôt, comme un 503 qui dure.
 set -euo pipefail
 
 ATTENTE_MAX=${ATTENTE_MAX:-60}
@@ -61,7 +61,7 @@ if grep -q '<?php' "$page"; then
 fi
 
 if [ "$hote" != "datan.fr" ] && [ "$hote" != "www.datan.fr" ]; then
-  printf '%s' "$entetes" | grep -qi '^x-robots-tag:.*noindex' \
+  grep -qi '^x-robots-tag:.*noindex' <<< "$entetes" \
     || { echo "!! $hote est indexable : l'ajouter à Indexation::HOTES_NON_INDEXABLES."; exit 1; }
   echo "X-Robots-Tag noindex présent."
 fi
